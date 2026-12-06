@@ -1,0 +1,1120 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{
+ pdftitle={The Proper Hat-Guessing Number of Cycle Graphs: Finite-State Reductions and Certifying Computations},
+ pdfauthor={Shuai Zhang and Shuhao Zhang},
+ pdfsubject={Proper hat guessing on finite cycles},
+ pdfkeywords={proper colouring, hat guessing, cycles, Boolean relations, SAT, DRAT}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{computational}[theorem]{Computational lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\HG}{\operatorname{HG}_{P}}
+\newcommand{\Min}{\operatorname{Min}}
+\newcommand{\Max}{\operatorname{Max}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\D}{\mathcal D}
+\newcommand{\B}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Q}{\mathcal Q}
+\title{\bf The Proper Hat-Guessing Number of Cycle Graphs:\\
+Finite-State Reductions and Certifying Computations\thanks{Dedicated to Coco,
+with love and hope for a future of curiosity and discovery.}}
+\author{
+Shuai Zhang\textsuperscript{a}\\
+\small\textsuperscript{a}Beijing Forestry University\\
+\small 35 Qinghua East Road, Haidian District\\
+\small Beijing 100083, China\\
+\small\href{mailto:ZhangShuai@bjfu.edu.cn}{\nolinkurl{ZhangShuai@bjfu.edu.cn}}
+\and
+Shuhao Zhang\textsuperscript{b}\thanks{Corresponding author.}\\
+\small\textsuperscript{b}Beijing Technology and Business University\\
+\small Liangxiang Higher Education Park\\
+\small Fangshan District, Beijing 102488, China\\
+\small\href{mailto:2531061037@st.btbu.edu.cn}{\nolinkurl{2531061037@st.btbu.edu.cn}}
+}
+\date{5 December 2026\\[0.4em]\small DOI: \href{https://doi.org/10.5281/zenodo.24865286}{10.5281/zenodo.24865286}}
+\begin{document}
+\maketitle
+\begin{abstract}
+In the proper hat-guessing game, each vertex guesses its colour from
+the colours of its neighbours, and the adversary is restricted to
+proper colourings. We determine the proper hat-guessing number of
+every finite simple cycle: it is five for the triangle and four
+for every longer cycle. The upper bound allows arbitrary, nonuniform
+local strategies. We represent each local rule by a Boolean relation
+on twenty ordered edge states and divide possible strategies into
+three structural cases. For unbounded cycle lengths, these cases
+reduce to a four-step density bound and two fixed-width window
+tests, using joint fan antichains, backward absorption and common
+reachability kernels. Exact finite enumeration verifies the resulting
+conditions. The exceptional short-cycle branches are excluded by
+188 separately checked clausal unsatisfiability certificates; the
+five-cycle uses a published companion proof. We supply source code,
+reconstructed inputs, proof traces and verification logs.
+\end{abstract}
+\noindent\textbf{Keywords:} proper colouring; hat-guessing game; cycles;
+Boolean relations; antichains; computer-assisted proof.\\
+\textbf{2020 Mathematics Subject Classification:} 05C15, 05C57, 68T20.
+
+\section{Introduction}
+In a hat-guessing game on a graph, each vertex guesses its own colour
+from the colours assigned to its neighbours. The team wins if at
+least one guess is correct. In the classical game every assignment
+is allowed. In the proper variant introduced by Adriaensen
+et al.\ \cite{adri}, the adversary must assign different colours
+to adjacent vertices. Their Corollary~2.5 gives
+$4\leq\HG(C_n)\leq5$, and Section~7 leaves the exact values on
+cycles as an open problem. The values for the triangle and
+quadrilateral follow from their results. The classical cycle
+classification \cite{szczechla,chizewer} concerns a different
+set of admissible assignments.
+
+We resolve whether five colours admit a winning strategy on a cycle
+of length at least four. Different vertices may use different
+guessing tables, with no requirement of translation invariance or
+equivariance under colour permutations. Direct search over all
+strategies therefore does not provide a bound on the cycle length.
+Instead, we encode each local table as a Boolean relation and
+study finite invariants of products of these relations.
+
+The proof combines analytic reductions with exact finite
+computations. The reductions establish what must be checked and
+why the checks cover every strategy; deterministic enumerations
+and independently checked unsatisfiability certificates establish
+the finite computational premises. The main result is as follows.
+\begin{theorem}\label{thm:main}
+For every finite cycle $C_n$, $n\geq3$,
+\[
+ \boxed{\displaystyle \HG(C_n)=
+ \begin{cases}5,&n=3,\\4,&n\geq4.\end{cases}}
+\]
+\end{theorem}
+\begin{theorem}[Short-cycle classification]\label{thm:short}
+For $n\in\{6,7,8\}$, $\HG(C_n)=4$.
+\end{theorem}
+We use the five-cycle result of the companion paper \cite{five}.
+Its thirteen binary DRAT certificates belong to that paper's
+reproduction archive and are separate from the 188 certificates
+supplied here.
+
+The proof proceeds in three stages. Section~3 divides strategies
+into double-high, crossing and balanced rectangle cases.
+Sections~\ref{sec:types} and~\ref{sec:kernels} develop the finite
+cut types and propagation invariants. Section~\ref{sec:long} uses
+them to exclude long cycles by fixed-width tests, while
+Section~\ref{sec:short} gives the exhaustive short-cycle encodings.
+Section~\ref{sec:reproducibility} identifies the supplied evidence
+and the commands for checking it.
+
+\section{Local rules and the transfer representation}
+Let $Q=\{0,1,\ldots,q-1\}$ be the palette. A proper
+$Q$-colouring assigns an element of $Q$ to each vertex and gives
+adjacent vertices distinct colours; it need not use every colour
+in $Q$. A strategy is winning if every such colouring produces at
+least one correct guess. The proper hat-guessing number $\HG(G)$
+is the largest integer $q$ for which a winning strategy exists.
+
+For $C_n$, index the vertices cyclically. A deterministic strategy
+is a tuple $f=(f_0,\ldots,f_{n-1})$, where $f_i:Q^2\to Q$ and
+vertex $i$ observes the ordered pair $(x_{i-1},x_{i+1})$.
+We call a strategy normalised if
+\[
+                   f_i(a,c)\notin\{a,c\}.
+\]
+For $q\geq3$, normalisation preserves a winning strategy:
+a guess equal to a visible colour is never correct on a proper
+colouring and can be replaced by any available colour. Similarly,
+a winning strategy on a larger palette restricts to a smaller palette
+of at least three colours, replacing guesses outside that palette.
+Thus the exclusion of five colours excludes every larger palette.
+
+\begin{lemma}[Four-colour lower bound]\label{lem:four}
+Every graph containing a path on three distinct vertices has a
+winning four-colour strategy.
+\end{lemma}
+\begin{proof}
+Represent colours as two bits and choose a path $u,v,w$. Vertex $u$
+guesses the colour at $v$ with the low bit flipped and vertex $w$
+guesses that colour with the high bit flipped. If both guesses are
+wrong, properness implies that the high bit at $u$ differs from
+the high bit at $v$, and the low bit at $w$ differs from the low bit
+at $v$. Vertex $v$ guesses the complements of these two observed
+bits. If both outer guesses fail then the central guess is correct.
+Extra edges do not invalidate the argument.
+\end{proof}
+
+\begin{samepage}
+For a normalised local rule, define a relation on the ordered
+edge-state set
+\[
+ S_q=\{(a,b)\in Q^2:a\ne b\}
+\]
+by
+\[
+ T_i[(a,b),(d,c)]=
+ \mathbf1_{d=b}\mathbf1_{b\ne c}
+ \mathbf1_{f_i(a,c)\ne b}.
+\]
+\end{samepage}
+The state before table $i$ is $(x_{i-1},x_i)$; the state after it
+is $(x_i,x_{i+1})$. We use row-to-column Boolean multiplication and
+write $XT$ for the image of a state set $X$ under $T$.
+For five colours $|S_5|=20$, and we abbreviate $S=S_5$.
+\begin{lemma}[Closed-walk criterion]\label{lem:trace}
+A strategy is winning on $C_n$ if and only if the diagonal of
+$T_0\cdots T_{n-1}$ is zero in the Boolean semiring.
+\end{lemma}
+\begin{proof}
+An all-wrong proper colouring determines a closed walk with the
+specified layer order. Conversely, a closed walk has overlapping
+ordered pairs, so determines a cyclic proper colouring whose
+guesses all fail.
+\end{proof}
+For a cut $m$, $1\leq m<n$, put $P=T_0\cdots T_{m-1}$ and
+$U=T_m\cdots T_{n-1}$. The closed-walk criterion is equivalent to
+\begin{equation}\label{eq:separate}
+                  P\cap U^{\mathsf T}=\varnothing .
+\end{equation}
+The notation denotes intersection of supports. Transposition
+reverses the direction of traversal. Exchanging the two coordinates
+of every state converts a transposed local relation to another
+legal local relation. We use this fact to apply forward statements
+also to reversed words.
+
+\section{A structural trichotomy}
+At cut $i$, call a state forward-high if its outdegree
+in the next table is at least three, and backward-high if its indegree
+in the previous table is at least three. Write $A_i,B_i$ for these
+two sets at cut $i$.
+
+\begin{lemma}[Balance in the absence of a double-high state]
+\label{lem:balance}
+Each of $A_i,B_i$ has at least ten elements. If they are disjoint,
+they are complementary ten-element sets, each having exactly two
+elements in every fixed-first-colour row and every fixed-second-colour
+column.
+\end{lemma}
+\begin{proof}
+Fix the first colour $a$. Each of the five observations $(a,c)$
+deletes exactly one edge from the potential transitions starting
+in the row $\{(a,b):b\ne a\}$. A low-outdegree state requires at least
+two deleted edges. At most two of the four states in the row can
+therefore be low. This gives at least ten forward-high states in all.
+The reversed argument gives at least two backward-high states per
+column. If the two high sets are disjoint, equality holds in both
+bounds, and their complementarity gives the other row and column
+equalities.
+\end{proof}
+
+A state in $A_i\cap B_i$ is double-high. When no such state
+exists, put $L_i=B_i=S\setminus A_i$ and $H_i=A_i$.
+Every hypothetical winning strategy belongs to exactly one of
+the following cases:
+\begin{enumerate}
+\item there is a state in $A_i\cap B_i$ at some cut;
+\item all high sets are disjoint, but some surviving edge leads
+from $L_i$ to $H_{i+1}$;
+\item all high sets are disjoint and no such edge survives.
+\end{enumerate}
+We call these the double-high, crossing, and balanced rectangle
+cases, respectively.
+
+\begin{lemma}[Same-class matchings]\label{lem:matching}
+In the balanced rectangle case, every local relation contains a
+perfect matching from $L_i$ to $L_{i+1}$ and from $H_i$ to $H_{i+1}$.
+\end{lemma}
+\begin{proof}
+Fix a middle colour $b$. The two input classes each have two states
+of the form $(a,b)$, and the two output classes each have two states
+of the form $(b,c)$. Each potential same-class block is $2$ by $2$.
+A low state in a row with two low states cannot have degree zero:
+four deletions for one and at least two for the other exceed the
+five available deletions. Thus every low input has an edge and,
+since there are no $L$-to-$H$ edges, it has a same-class edge.
+Each low-class output has indegree at least three and can receive
+at most two edges from the other class. Hence both its same-class
+columns are nonempty. The high-class rows are nonempty by the
+symmetric degree bound; the high-class columns are nonempty because
+they have positive indegree and no incoming $L$ edges.
+A $2$ by $2$ bipartite graph without an isolated vertex has a perfect
+matching. Taking the five middle-colour blocks proves the claim.
+\end{proof}
+In particular, extending a same-class product by one such relation
+on either end cannot decrease its number of nonzero entries.
+
+\section{Fans, finite absorption, and disjoint cut types}
+\label{sec:types}
+A forward three-fan is
+\[
+ F_{ab}=\{(a,c):c\ne a,b\},\qquad a\ne b,
+\]
+and a forward four-fan is the full row of a fixed first colour.
+There are twenty three-fans. A reverse fan is obtained by exchanging
+the coordinates. For $t\in\{2,3\}$ a set is called $t$-robust if every
+last-colour column contains at least $t$ elements.
+
+\begin{lemma}[Persistence and intersection]\label{lem:persist}
+Under any legal forward table a set containing a three-fan still
+contains a three-fan. The image of a four-fan is $2$-robust. For
+$t=2,3$, a $t$-robust set remains $t$-robust. Every $2$-robust
+set intersects every reverse three-fan.
+\end{lemma}
+\begin{proof}
+The three selected input states in a fan have twelve potential
+outgoing edges; at most five are deleted by the five observations
+with their common first colour. At least seven survive across three
+output rows, one of which contains at least three. From a four-fan,
+each target last-colour column has at least three potential middle
+colours, and a single observation can delete at most one of them.
+For a $t$-robust input, completely removing one possible output
+$(b,c)$ uses at least $t$ distinct guesses in column $c$ of the
+table. Removing different middle colours uses disjoint observation
+cells. Hence at least $4-\lfloor5/t\rfloor\geq t$ possible outputs
+survive in every last-colour column. The intersection claim is the
+inequality $2+3>4$ in the column of the reverse fan.
+\end{proof}
+If both directions from an anchor have length at least two, and
+one first-step fan has size four while the other has size at least
+three, the two reachable sets meet by Lemma~\ref{lem:persist}.
+Consequently a double-high anchor in a winning cycle with sufficient
+length has degree exactly three in both directions. The same
+statement applies to the two high endpoints of a chosen surviving
+crossing edge.
+
+\subsection{Exact image enumeration}
+For a set $X\subseteq S$, define
+$P_b(X)=\{a:(a,b)\in X\}$. For a fixed target colour $c$,
+the active middle colours are $b\ne c$ with $P_b(X)\ne\varnothing$.
+A set of active colours can be eliminated simultaneously from this
+column if and only if their predecessor sets $P_b(X)$ are pairwise
+disjoint. Indeed, elimination requires assigning $f(a,c)=b$ for
+all $a\in P_b(X)$; disjointness is exactly the absence of conflicting
+requirements on a guess cell. The five target columns are independent.
+Enumerating maximal eliminable sets in each column and combining
+their complements gives precisely the inclusion-minimal images of
+$X$ over all legal tables. This description avoids enumerating all
+$4^5 3^{20}$ tables.
+
+Write $\Min$ for inclusion-minimal members of a set family.
+For any family $\mathcal A$ of input sets the recurrence
+\begin{equation}\label{eq:antichain}
+ \mathcal A_{j+1}=
+ \Min\{XT:X\in\mathcal A_j,\ T\text{ legal}\}
+ \end{equation}
+preserves all inclusion-minimal attainable images. If a larger
+intermediate image is dropped, monotonicity of relational image
+ensures it cannot lead to an uncovered smaller image later.
+An equality of consecutive families, as sets rather than just
+cardinalities, therefore proves stability for all subsequent
+lengths. The analogous statement holds for componentwise
+inclusion of tuples propagated under the \emph{same} table.
+
+\begin{computational}[Disjoint cut types]\label{fa:types}
+From a three-fan, the first minimal-image layer has eight colour
+permutation classes. The non-$2$-robust part of the next layer has
+54 classes and is closed under further nonrobust minimal images,
+up to a common colour permutation. Pair these 54 representatives
+with all colour permutations of their reversed versions; retain
+disjoint pairs and take a common colour-permutation representative.
+There are six minimal pair types. Assign every unused state to the
+forward set, backward set, or neither, and take common permutation
+representatives. The resulting list has 18 types, each with trivial
+colour stabilizer. The script \texttt{Cycle\_R07\_obstruction.py}
+constructs this list and its compatible transitions.
+\end{computational}
+
+Colour permutations act on a single set or simultaneously on
+both members of a pair. The forward and backward components are
+never quotiented independently. Each actual reachable set contains
+an enumerated minimal set, which is also nonrobust whenever the
+actual set is nonrobust. Extending the disjoint minimal pair by
+assigning its unused states therefore recovers every disjoint pair
+of actual reachable sets arising from opposite fans after at least
+two further steps. Such a pair has one of the 18 types. This
+use of symmetry does not restrict the original strategy.
+
+\subsection{Adjacent cut compatibility}
+Let $(F,R)$ and $(F',R')$ be two labelled disjoint types at
+consecutive cuts. A necessary and sufficient condition on their
+connecting table is
+\begin{equation}\label{eq:compatible}
+                        FT=F',\qquad R'T^{\mathsf T}=R.
+\end{equation}
+To enumerate it, require deletion of each potential edge from
+$F$ to the complement of $F'$, and of each potential edge from the
+complement of $R$ to $R'$. If these requirements prescribe different
+guesses in one observation, the pair is impossible. Otherwise,
+retain all edges not forced to be deleted and test both equalities.
+If an equality already fails in this maximal edge set, no further
+deletions can repair a missing required image. If the equalities
+hold, enumerate all normalised completions of the remaining guess
+cells and check the equalities on the completed table.
+
+There are 648 compatible templates after canonicalizing each cut,
+and there are 812,996 legal completions (counting
+a table in each template in which it occurs). Canonicalization
+at consecutive cuts is a change of coordinates only. In particular,
+if a permutation $h_i$ is chosen for cut $i$, the transformed table
+is the original relation with its source relabelled by $h_i$ and
+its target relabelled by $h_{i+1}$. In a product the internal
+relabellings cancel. All set predicates are equivariant under a
+simultaneous permutation of the two coordinates of a state.
+
+\section{Backward absorption and common kernels}
+\label{sec:kernels}
+Define $\D_t(k)$ to be the family of $X\subseteq S$ for which
+some legal word of length $k$ has a non-$t$-robust image.
+Lemma~\ref{lem:persist} gives the descending chain
+$\D_t(k+1)\subseteq\D_t(k)$ of down-closed families. Given a
+target set $Y$, the predecessor condition $XT\subseteq Y$ has an
+exact finite test: for each first colour $a$, selecting $(a,b)$
+requires deletion of every $(a,b)\to(b,c)$ with $(b,c)\notin Y$.
+For distinct selected $b$ these required sets of $c$ must be
+disjoint. Conversely, disjoint required sets allow independent
+completion of the five rows of the guessing table. Enumerate
+maximal choices in each row, combine them, and take the maximal
+members over all maximal targets. This computes the entire backward
+family without guessing a strategy sequence.
+
+\begin{computational}[Absorption fixed points]\label{fa:absorb}
+The maximal antichains for $t=2$ have cardinalities
+$20,720,5380,5380$ at lengths $0,1,2,3$.
+For $t=3$ the cardinalities at lengths $0,1,2$ are $30,80,80$.
+The final two antichains in each case agree element by element.
+Their down-closed families have respectively 336,425 and
+1,009,346 elements. The independent predecessor enumerator
+\texttt{Cycle\_AUDIT06\_pre\_independent.cpp} implements the exact
+test above; the equality check uses the full sorted antichains.
+\end{computational}
+Write $\D_t^*$ for the stable family and
+$\B_t=2^S\setminus\D_t^*$. Every member of $\B_2$ is sent into
+the $2$-robust family by every two-table word, and every member
+of $\B_3$ into the $3$-robust family by every one-table word.
+
+\begin{lemma}[Common image kernel]\label{lem:kernel}
+For a relation $P$ and $t=2,3$, define
+\[
+ K_t(P)=\bigcap_{\substack{X\subseteq S\\X\text{ $t$-robust}}} XP.
+\]
+A target $v$ belongs to $K_t(P)$ if and only if some last-colour
+column contains at least $5-t$ elements of $P^{-1}(v)$.
+For every positive-length legal word $P$, $K_t(P)$ is $t$-robust.
+\end{lemma}
+\begin{proof}
+The first statement is equivalent to the impossibility of choosing
+$t$ elements outside $P^{-1}(v)$ in every four-element column.
+For one table, a target $(b,c)$ absent from this kernel needs at
+least $t$ deletions among its four possible incoming edges.
+The five observations in column $c$ can pay for at most
+$\lfloor5/t\rfloor$ such targets, so the kernel is $t$-robust.
+For composition, $K_t(PT)\supseteq K_t(P)T$. Induction and
+Lemma~\ref{lem:persist} prove the general case.
+\end{proof}
+
+\begin{lemma}[Absorption kernel]\label{lem:escape}
+For any relation $U$ put
+\[
+ E_t(U)=\{v:S\setminus U^{-1}(v)\in\D_t^*\}.
+\]
+If $P\subseteq U$ is a legal product of length at least three
+for $t=2$, or at least two for $t=3$, then $E_t(U)$ is $t$-robust.
+\end{lemma}
+\begin{proof}
+Since $\B_t$ is up-closed, $v$ is absent from
+$\bigcap_{X\in\B_t} XU$ exactly when the largest set avoiding
+$U^{-1}(v)$ belongs to $\B_t$. This proves that the displayed
+intersection equals $E_t(U)$. The first two (respectively one)
+tables of $P$ send all $\B_t$ inputs to robust sets. A nonempty
+common suffix has a robust common kernel by Lemma~\ref{lem:kernel}.
+Monotonicity under $P\subseteq U$ gives the conclusion.
+\end{proof}
+
+\subsection{Joint fans under a common word}
+Single-source absorption is not sufficient for the main argument.
+For two distinct three-fans, propagate both sets under the same
+guessing table and retain only nonrobust pairs. The recurrence
+(\ref{eq:antichain}) is used with componentwise inclusion. For a fixed target
+column, one may enumerate all $4\cdot3^4=324$ normalised column
+assignments, computing the two images together. An equivalent
+enumeration uses the simultaneous deletion requirements of the two
+sets. This is a finite operation; unlike separately propagating
+two sets, it enforces equality of their table choices.
+
+\begin{computational}[Joint nonrobust pair classification]
+\label{fa:joint}
+There are six simultaneous colour-permutation classes of distinct
+three-fan pairs. Five classes have no nonrobust image pair after
+at most five tables. The remaining class consists of
+$(F_{ab},F_{ba})$. Its componentwise-minimal nonrobust pair family
+at steps four and five agrees and has 41 orbits, all of form
+$(Z,Z)$. Here the 41 elements are colour-orbit representatives; the full
+labelled minimal family has 4,150 elements. All 380 ordered pairs
+of distinct fans are covered by the six initial orbits. The complete
+recurrences and orbit-aware subset tests are implemented in the
+accompanying joint-fan verifier.
+\end{computational}
+This implies that for any common word of length at least five,
+at most two of the twenty three-fans have nonrobust images, and
+if two remain they form an exchanged pair. The identical components
+in the minimal pair family imply containment of a common subset;
+they do not imply equality of the actual images.
+
+\begin{lemma}[Six-step joint kernel]\label{lem:joint}
+If $P\subseteq U$ is a legal product of length at least six, there
+is an unordered pair $\{a,b\}$ for which
+\begin{equation}\label{eq:joint-kernel}
+ E_2(U)\ \cap
+ \bigcap_{\substack{c\ne d\\(c,d)\notin\{(a,b),(b,a)\}}}
+              F_{cd}U
+ \end{equation}
+is $2$-robust.
+\end{lemma}
+\begin{proof}
+After the first five tables, every member of $\B_2$ is robust.
+All except at most the indicated two three-fans are robust as
+well. Apply the common-kernel lemma to the remaining nonempty
+suffix, then enlarge the relation from $P$ to $U$.
+\end{proof}
+All statements in this section also hold after reversing a word
+and exchanging its state coordinates.
+
+\section{Residuals, domains, and finite-window tests}
+\label{sec:long}
+For relations $A,B$ and an unknown product $X$, define the two-sided
+Boolean residual
+\[
+ (A\backslash U/B)[i,j]=
+ \bigwedge_{\substack{s,t\\ A[s,i]=B[j,t]=1}} U[s,t].
+\]
+An empty conjunction is true. Directly expanding relational
+multiplication proves
+\begin{equation}\label{eq:residual}
+                 AXB\subseteq U
+                 \quad\Longleftrightarrow\quad
+                 X\subseteq A\backslash U/B .
+\end{equation}
+In particular, after a known word $P$, every possible closing word
+of a winning strategy must be contained in $\neg P^{\mathsf T}$.
+
+\subsection{Why a fixed window suffices}
+\begin{lemma}[Long double-high window]\label{lem:longdouble}
+A winning cycle of length $n\geq9$ with a double-high state
+contains three consecutive transitions between disjoint cut types,
+with both internal cuts incident to a preceding and a succeeding
+template.
+\end{lemma}
+\begin{proof}
+Rotate the anchor to cut $0$, and let $F_i$ be its forward
+reachable set at cut $i$, $R_i$ its backward reachable set there.
+If they intersect, the two walks concatenate to a forbidden closed
+walk. Their first-step images contain three-fans. For
+$i=3,\ldots,n-3$, both have undergone at least two more tables.
+Computational Lemma~\ref{fa:types} applies to every such pair. There are
+$n-5$ consecutive type cuts and $n-6$ connecting transitions,
+at least three. Take any three successive transitions; their
+internal cuts have both adjacent templates.
+\end{proof}
+\begin{lemma}[Long crossing window]\label{lem:longcross}
+A winning cycle in the crossing case of length $n\geq10$
+contains an analogous three-transition window, with both internal
+cuts having complementary high sets of size ten.
+\end{lemma}
+\begin{proof}
+Rotate a surviving $L$-to-$H$ edge $s\to t$ to the table from
+cut $0$ to cut $1$. Start the forward walk at $t$ and the
+backward walk at $s$. A meeting yields a forbidden closed walk
+after including the chosen edge. Both anchors have a high first
+step. The cut indices $i=4,\ldots,n-3$ give at least three
+steps in each direction. Thus there are $n-7\geq3$
+connecting templates. Balance holds at all cuts by
+Lemma~\ref{lem:balance}.
+\end{proof}
+
+Write the known window as $ABC$ and its complement as $X$. Set
+$U=\neg(ABC)^{\mathsf T}$. For indices $0\leq i,j\leq3$ use
+$P_{i,3}$ for the suffix of $ABC$ from cut $i$ to cut $3$,
+and $P_{0,j}$ for its prefix from cut $0$ to cut $j$.
+Empty products are identities. The actual word
+\begin{equation}\label{eq:upper-relations}
+                  P_{i,3}XP_{0,j}
+       \subseteq P_{i,3}UP_{0,j}
+       \end{equation}
+has length $n+j-i\geq n-3$. Consequently for both long-window
+lemmas it has length at least six, and the absorption and joint
+kernel predicates apply to all sixteen upper relations (in both
+directions). When $i=j$, this word is a full cyclic rotation and must have
+zero diagonal. For unequal cuts, no zero-diagonal condition is
+imposed.
+
+We use all of the following necessary conditions on each upper
+relation $V$ in (\ref{eq:upper-relations}), and on its reversed relation.
+For every three-fan and four-fan its image under $V$ belongs to
+the upward closures of the corresponding stable minimal-image
+families. For the common kernels, $E_2(V)$ is $2$-robust and
+$E_3(V)$ is $3$-robust. At most two three-fan images are
+nonrobust, and if there are two they are an exchanged pair,
+whose images contain a common member of the labelled family
+from Computational Lemma~\ref{fa:joint}. Finally, the
+intersection in (\ref{eq:joint-kernel}) is $2$-robust for at least one exchanged
+pair. These are monotone conditions: if they hold for a
+relation, they hold for every larger relation.
+
+\begin{computational}[Stable fan families]\label{fa:fan}
+The inclusion-minimal images of the family of all labelled
+three-fans stabilize after six tables at 5,380 sets; those of
+all labelled four-fans stabilize after four tables at 4,590
+sets. The next layer agrees element by element in each case.
+The first layers, including all colour relabellings, are
+computed by (\ref{eq:antichain}) using the exact image enumeration of
+Section~\ref{sec:types}. Two implementations agree.
+\end{computational}
+The complements of the maximal members of $\D_2^*$ are precisely
+the reversals of the 5,380 three-fan minima. The complements
+of the maximal members of $\D_3^*$ are the 80 sets obtained by
+choosing two distinct colours $b,d$ and choosing one state
+$(a,b)$ or $(a,d)$ for each $a\notin\{b,d\}$. These equalities
+were checked element by element against the independent backward
+predecessor enumeration. For computing $E_t(V)$ it is thus
+enough to test whether each target's predecessor set contains
+one of the corresponding complements.
+
+\subsection{Complete window domains}\label{sec:domains}
+At any cut, let $(G_3,G_4)$ denote the sets of states with at
+least three and exactly four incoming edges, and let
+$(H_3,H_4)$ denote the corresponding outgoing sets. Call two
+such pairs compatible if
+\[
+ G_3\cap H_4=G_4\cap H_3=\varnothing .
+\]
+In a winning cycle in the range of the long-window lemmas,
+compatibility is necessary. Otherwise a three-fan and a
+four-fan start in opposite directions from one state. The
+four-fan becomes robust after one more table, and it must
+meet the reverse three-fan. The same argument excludes a
+surviving one-edge path from $G_3$ to $H_4$ or from $G_4$
+to $H_3$: include that edge and propagate from its two
+ends along the complementary path. Its length is at least
+eight, so the necessary propagation fits. These conditions
+are preserved upon decreasing any of the four sets.
+
+For each of the 18 normalised types, form the lists of
+possible incoming pairs and outgoing pairs using all 812,996
+template completions, and take their componentwise-minimal
+elements. For a left window edge, require that its incoming
+pair at the target cut be compatible with some minimal
+outgoing pair at that cut. For a right edge, use the reverse
+condition. For a central edge $T$, choose a minimal incoming
+pair $(G_3,G_4)$ at its source and a minimal outgoing pair
+$(H_3,H_4)$ at its target. In addition to compatibility with
+the actual degrees of $T$, require
+\[
+\begin{split}
+ &(G_3 T\cup B_3(T),\,G_4 T\cup B_4(T))
+          \ \text{compatible with }(H_3,H_4),\\
+ &(G_3,G_4)\ \text{compatible with }\
+ (H_3T^{\mathsf T}\cup A_3(T),\,H_4T^{\mathsf T}\cup A_4(T)),
+\end{split}
+\]
+where $A_j(T)$ and $B_j(T)$ are the source outdegree and
+target indegree sets of threshold $j$ (for $j=4$ the degree
+is exactly four). Any actual adjacent tables supply pairs
+containing suitable minima; the two one-edge exclusions
+prove that the central test cannot reject a winning word.
+This gives a finite superset of the required three-edge
+domains without applying an internal-cut condition to an
+unsupported outer cut.
+
+For the crossing case, use the stronger fact that all
+incoming and outgoing high sets are complementary ten-sets.
+Enumerate every possible disjoint incoming/outgoing pair
+of high sets at each normalised cut. Exactly five types
+admit such a pair, and each has a unique high-set signature.
+Use both signatures on the central edge and only the inner
+signature and the outer high-set size ten on each outer
+edge. All matrices are obtained by the same exhaustive
+template completion test. This construction is valid for
+every crossing word; it need not characterize all
+realizable triples. In both cases, group the left and right
+edges by their source and target types and additionally
+group the central edges by their relative colour permutation.
+The latter fixes the coordinate alignment of every potential
+middle-colour bridge. Every compatible choice of the three
+groups is included in the search.
+
+\subsection{Safe finite-domain elimination}
+Let $\mathcal A,\mathcal B,\mathcal C$ be nonempty matrix domains
+in aligned coordinates. Products of their entrywise intersections
+are lower bounds on each individual product; products of their
+unions are upper bounds. Tighter bounds are possible. For the
+three-step product from $(a_0,a_1)$ to $(a_3,a_4)$ the only free
+middle colour is $a_2$. Given the first and third table, let $Y,Z$
+be the respective possible sets of $a_2$ that connect the endpoint
+states to the middle table. If $|Y\cap Z|\geq2$, every middle
+table permits at least one path, since one observation cell can
+delete at most one middle colour. If $Y\cap Z$ is a singleton,
+the path exists for every middle table exactly when that middle
+colour survives in all of them. Empty intersection permits no
+path. Enumerating the possible row and column supports therefore
+computes the exact entrywise intersection of the products of
+three independent domains. Correlated domains can safely be
+replaced by independent supersets for this lower bound.
+
+For a fixed triple, let $R=\neg(ABC)^{\mathsf T}$.
+The relations $RA$, $CR$, and $CRA$ have exact entrywise upper
+envelopes over independently selected tables if one retains a
+common witness for the relevant absence in $ABC$ and the
+endpoint supports. Explicitly, for fixed endpoint states, choose
+one possible first-table support and one last-table support.
+A middle table witnessing absence exists exactly when the support
+intersection is empty or consists of a colour that can be deleted
+at its observation cell. For each such witness, accumulate the
+corresponding supports into the three envelopes. Enlarging a
+domain only weakens a rejection test. A failure of an up-closed
+necessary predicate of the upper relations excludes the whole
+domain box.
+
+One can implement a complete finite search by repeatedly bisecting
+a non-singleton domain on an entry that varies within it. The two
+children are disjoint and cover the parent. At a leaf compute the
+actual product and residual, test every applicable necessary
+predicate of (\ref{eq:upper-relations}), and accept an exclusion only if one test fails.
+This procedure is finite. Its validity does not depend on the
+search order, a heuristic, or the number of leaves. Any surviving
+box is an unresolved necessary-condition candidate, not a winning
+strategy.
+
+\subsection{The rectangle density bound}
+With no surviving $L$-to-$H$ edge, for every middle colour $b$ the
+four potential cross edges occupy a $2$ by $2$ rectangle of
+observations $(a,c)$; these five rectangles are pairwise disjoint
+because a guess cell cannot simultaneously delete two colours.
+They occupy twenty of the twenty-five cells. For each observation
+row and column exactly four are forced; the five free cells
+form a permutation pattern. Each free cell can delete at most
+one same-class edge. Consequently the minimal same-class matrices
+can be generated by enumerating all compatible balanced cut pairs,
+completing their five free guesses, and retaining inclusion-minimal
+same-class relations. Lemma~\ref{lem:matching} ensures a same-class
+matching in all of them.
+
+\begin{computational}[Four-step density]\label{fa:rect}
+For every four-edge word of same-class matrices appearing in a
+closed sequence of balanced rectangle layouts, the total number
+of reachable ordered state pairs is at least 101.
+\end{computational}
+The exact enumeration starts with all 216 labelled balanced cuts
+in five orbits. The closed part of the orbit graph consists of
+types 1, 2 and 4 (zero-based numbering in the supplied generator).
+For its 24 compatible canonical layouts, the independent
+completion check enumerates 9,448 legal tables and verifies
+that their same-class relations contain one of the 7,505
+generated minimal matrices. Each contains a same-class
+perfect matching.
+
+The four-step lower bound is checked as follows. For all
+19,843,700 compatible two-step products, retain the row
+multiset separately within each class and group by the target
+type; this retains exactly the information needed to count
+future reachable pairs. For each third matrix, a safe fourth-step
+lower bound is the sum of the separate rowwise minima over all
+admissible fourth matrices. If it is below 101, use the
+following second bound. In a row image $X$, each nonempty
+same-class $2$-by-$2$ block of source states with common
+second colour contributes two targets before free-cell
+deletions. A deletion can reduce this contribution only if
+$X$ includes exactly one of the two source states of that
+block. The five free observation cells lie in distinct first
+colour rows. Thus, if $w_s$ counts row images containing source
+$s$ but not its same-block partner, the loss across all rows
+is at most
+\[
+ \sum_{a\in Q}\max_{b\ne a} w_{(a,b)}.
+\]
+Subtracting this from the sum of the complete block images
+is a lower bound for every fourth matrix. If this bound
+does not suffice, the program explicitly tests each possible
+fourth matrix. No such fallback is needed in the verified
+run: every combination has a lower bound of at least 101.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Type & Two-step pairs & Prefix multisets & Prefix/third pairs\\
+\midrule
+1 & 4,893,466 & 1,436,969 & 6,308,293,910\\
+2 & 12,947,976 & 1,156,784 & 2,623,586,112\\
+4 & 2,002,258 & 326,093 & 276,200,771\\
+\midrule
+Total & 19,843,700 & 2,919,846 & 9,208,080,793\\
+\bottomrule
+\end{tabular}
+\end{center}
+The stated result is a lower bound, not a claim that 101 is
+attained. The verification covers every third matrix for each of the
+three target types. The layout generator and independent completion
+test are included in the reproduction archive.
+
+\begin{proposition}[Rectangle exclusion]\label{prop:rect}
+No balanced rectangle strategy wins
+on a cycle of length at least eight.
+\end{proposition}
+\begin{proof}
+Take a cut with at least four transitions in each direction from
+the initial cut. Both same-class products have at least 101
+reachable pairs, by the assertion and matching monotonicity.
+The two supports must be disjoint after transposing one, by
+(\ref{eq:separate}). Both lie in the same two ten-by-ten class
+blocks, whose total capacity is 200. But $101+101>200$.
+\end{proof}
+
+\begin{computational}[Double-high window exclusion]\label{fa:double}
+The complete three-window domain search, with outer-cut constraints
+weaker than the internal two-sided constraints and the length-six
+joint kernel predicates, rejects every compatible triple arising
+in Lemma~\ref{lem:longdouble}.
+\end{computational}
+The regenerated left, central and right domains contain
+494,299, 259,682 and 494,299 matrices, respectively.
+There are 308 groups on each outer side and 616 central
+groups (distinguishing relative colour permutations).
+All 616 central groups, with every compatible pair of outer
+groups, were searched to completion. The regenerated calculation
+visits 179,360 domain boxes and 35,960,770 search nodes, with
+no surviving box. No reflection quotient is used. The partition
+logs cover the entire index set $0,\ldots,615$.
+
+\begin{computational}[Long crossing window exclusion]\label{fa:cross}
+The corresponding three-window search with complementary high
+sets at internal cuts rejects every compatible triple arising in
+Lemma~\ref{lem:longcross}.
+\end{computational}
+The regenerated outer domains contain 1,566 matrices
+each, in 64 groups each, and the central domain contains
+138 matrices in six groups. All 1,008 compatible domain
+boxes are excluded by the three-edge search (8,438 search
+nodes and 4,723 rejected leaves, with no surviving leaf).
+The boundary constraints are exactly those described in
+Section~\ref{sec:domains}.
+
+\begin{computational}[Nine-cycle crossing exclusion]\label{fa:nine}
+There is no winning strategy on $C_9$ in the crossing case.
+\end{computational}
+For the crossing case of $C_9$, the delayed-anchor encoding
+of Section~\ref{sec:short} gives paths of lengths three and
+five to cut four. The 18 disjoint types exhaust their
+possible images. All eighteen clausal unsatisfiability
+certificates have been checked and replayed.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The lower bound is Lemma~\ref{lem:four} and the triangle has
+the known value five \cite{adri}. The four-cycle is known and
+has a direct finite certificate; the five-cycle has the companion
+proof; the next three lengths follow from Theorem~\ref{thm:short}.
+For every $n\geq9$, apply the trichotomy. The rectangle case is
+excluded by Proposition~\ref{prop:rect}. The double-high case is
+excluded by Lemma~\ref{lem:longdouble} and
+Computational Lemma~\ref{fa:double}. The crossing case is excluded by
+Computational Lemma~\ref{fa:nine} when $n=9$, and by
+Lemma~\ref{lem:longcross} and Computational Lemma~\ref{fa:cross}
+when $n\geq10$. This exhausts all cycle lengths. Finally,
+palette restriction excludes more than five colours.
+\end{proof}
+
+\section{Certifying the short cycles}\label{sec:short}
+We describe the exact formulas that underlie the supplied
+certificates. Introduce a Boolean variable $g_{i,a,b,c}$ for each
+admissible guess $b\notin\{a,c\}$. For each observation, add an
+at-least-one clause and all pairwise at-most-one clauses.
+With five colours this gives $80n$ variables and $115n$ rule
+clauses. A direct cover formula adds for every proper colouring $x$
+\[
+                \bigvee_{i=0}^{n-1}g_{i,x_{i-1},x_i,x_{i+1}}.
+\]
+There are $4^n+4(-1)^n$ proper colourings, as follows from
+the eigenvalues $4,-1,-1,-1,-1$ of the adjacency matrix of the
+complete graph on five colours. This direct CNF is satisfiable
+if and only if a winning strategy exists.
+
+A more compact logical representation encodes reachability.
+A two-step entry from $(a,b)$ to $(c,d)$ has a unique possible
+middle state $(b,c)$, and no path if $b=c$. Otherwise its truth
+value equals
+\[
+        \neg g_{i,a,b,c}\wedge\neg g_{i+1,b,c,d}.
+\]
+For longer blocks encode each entry as the disjunction of the
+conjunctions over all possible middle states. Each conjunction
+and disjunction is enforced by its full Tseitin equivalence.
+Two complementary half-products are required to have disjoint
+supports after transposition. An alternative separator encoding
+introduces $z_{s,t}$: every path from $s$ to $t$ in the first
+half forces $z_{s,t}$; every return path in the second half
+forces $\neg z_{s,t}$. Existence of these separators is equivalent
+to (\ref{eq:separate}). An unused separator may have either
+truth value. If a selected cut type requires membership, actual
+path witnesses are imposed; the separator itself does not certify
+reachability.
+
+\subsection{Branch completeness}
+The short-cycle classifications use the following alternatives:
+\begin{description}
+\item[Double-high anchor.] Rotate the anchor to cut zero and
+choose one of the twenty states as the double-high state.
+Its two degrees are exactly three. The two paths to cut
+$\lfloor n/2\rfloor$ have length at least three, so their disjoint
+reachable sets must belong to one of the 18 types of
+Computational Lemma~\ref{fa:types}. Apply one common colour permutation to
+put the pair into its canonical type. For a fixed type the model
+requires the existence of such an anchor; a direct-cover version
+need only force the reachable sets into the prescribed disjoint
+sets, which is a relaxation sufficient for exclusion.
+\item[No double-high state on $C_6$.] By Lemma~\ref{lem:balance},
+the low-outdegree set at cut zero belongs to one of five balanced
+orbits. A Boolean variable $h_{i,s}$ assigns membership in
+$L_i$. Require exactly two per row and column. If $h_{i,s}$ is
+true, at least two of the four possible outgoing edges are
+deleted; otherwise at least two of the four incoming edges
+are deleted. Together with the degree-budget lemma these
+conditions cover every no-double-high strategy, regardless of
+whether crossing edges exist.
+\item[Crossing edge on $C_7,C_8,C_9$.] Rotate the selected surviving
+edge $s\to t$ from $L_0$ to $H_1$. Both paths to cut four
+have at least three steps (respectively lengths $3$ and $3$, $3$ and $4$, or $3$ and $5$). Their disjoint images again belong to the 18 types.
+The formula retains the entire cyclic closure condition,
+requires the selected edge to survive and imposes the requisite
+high degrees. It is safe to strengthen these degrees to three
+by Lemma~\ref{lem:persist}.
+\item[Balanced rectangle on $C_7,C_8$.] Use the same-class
+closure and the three balanced orbit representatives in the
+cyclic part of the layout graph. A winning strategy would in
+particular admit no same-class all-wrong closed walk, so
+unsatisfiability of this weaker condition suffices.
+\end{description}
+
+For the more difficult double-high branches, adjacent cuts
+are restricted by (\ref{eq:compatible}). When $n=8$, cuts 3, 4
+and 5 have at least three steps on both sides. Apply every
+common colour permutation to the 18 types and use the exact
+forced-deletion test to obtain the admissible adjacent pairs.
+Membership in this pair family is necessary; membership in
+only its forward or backward projection is a weaker condition.
+The selected certificates use these projection constraints,
+as specified by the \texttt{anchor\_strong} and \texttt{split}
+builders in \texttt{FRESH\_CERTIFICATES.json}. For centre
+type 14, the two projected domains each contain 22 sets.
+The checked formulas exclude this weaker condition, so no
+full adjacent-pair restriction is needed for their coverage.
+
+At length eight reflection transforms a centre pair $(F,R)$
+into $(\rho R,\rho F)$, where $\rho(a,b)=(b,a)$. After
+canonicalization this is an involution on the 18 types. With
+types sorted as in the supplied generator, the nontrivial
+orbits are
+\[
+ (0,15),\ (1,7),\ (2,16),\ (4,12),\
+ (5,9),\ (6,17),\ (8,11),\ (10,13),
+\]
+and types 3 and 14 are fixed. This symmetry is not used for
+the unequal half lengths on $C_7$. Some hard formulas are
+split into twenty subformulas by fixing one anchor selector.
+The original selector disjunction is exhaustive, so all twenty
+checked exclusions cover the unsplit branch.
+
+\subsection{Certificate accounting}
+The supplied certificates cover the following classified
+short-cycle branches:
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Length & Double-high & Crossing & Other balanced & Total\\
+\midrule
+6 & 18 & \multicolumn{2}{c}{5 (all no-double-high)} & 23\\
+7 & 18 & 18 & 3 & 39\\
+8 & 18 & 18 & 3 & 39\\
+\midrule
+Total & 54 & 36 & 11 & 101\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last row counts five combined no-double-high classes and
+six separate rectangle classes. It does not count the number
+of physical proof files, since a reflection orbit may need only
+one proof and a selected anchor branch may have twenty proofs.
+All 101 classified cases are covered, together with the 18
+nine-cycle crossing types and a direct four-cycle formula.
+After reflection identifications and unit splits, the manifest
+contains 188 physical proofs: one for $C_4$, 23 for $C_6$,
+39 for $C_7$, 107 for $C_8$ and 18 for $C_9$.
+
+For the supplied evidence set, all 188 DIMACS inputs were rebuilt
+and matched against the recorded hashes. CaDiCaL generated a new
+clausal refutation for each input, and an independently compiled
+DRAT-trim checker \cite{drat} verified every refutation.
+Each proof is accompanied by its input, hash and checker log.
+The companion five-cycle proof \cite{five} remains a separate
+dependency and is not included in this count.
+
+\begin{proof}[Proof of Theorem~\ref{thm:short}]
+The finite type enumeration and the degree-budget lemma
+show that any normalised winning strategy would occur in at
+least one of the listed branches. A valid satisfying assignment
+of that branch would then contradict its checked unsatisfiability
+certificate. The reflection and unit-split identifications
+preserve coverage as described above. Lemma~\ref{lem:four}
+supplies the matching lower bound, and palette restriction
+excludes larger palettes.
+\end{proof}
+
+\section{Reproducibility and evidence levels}
+\label{sec:reproducibility}
+The manuscript and reproduction materials are available at
+\url{https://doi.org/10.5281/zenodo.24865286}.
+The accompanying reproduction archive contains this manuscript,
+the scientific source code, all 188 short-cycle DIMACS inputs
+and clausal proof traces, checker logs, and regenerated long-cycle
+data. It is named \nolinkurl{cycle_source_and_verification.zip}.
+The short-cycle index is \texttt{FRESH\_CERTIFICATES.json}.
+It lists the builder, branch, optional anchor selector and proof
+hash for each formula. The completed mathematical checks are
+recorded in \texttt{REVIEW\_ACCEPTANCE.json}.
+The file \texttt{RELEASE\_BINDING.json} links those checks to this
+revised manuscript and identifies the unchanged proof inputs.
+The archive-wide \texttt{SHA256.json} gives file checksums.
+
+These records have different roles. A checksum identifies a file.
+A checked trace proves the unsatisfiability of its specific formula.
+The reductions and branch-completeness arguments above establish
+why those formulas cover the game. Likewise, the long-cycle
+enumerations establish the finite computational lemmas, whose
+applicability to all lengths is proved in the text. No timeout or
+stochastic result is used as an exclusion.
+
+The long-window verifier regenerates its domains from all
+648 templates and their 812,996 legal completions. The conditional
+envelope routine was compared with direct enumeration on 10,000
+small domain boxes containing 267,721 matrix triples. Its necessary
+predicates were also tested on 10,000 legal words of lengths six
+to twelve. These implementation checks supplement the exhaustive
+exclusions. The fixed-point checks compare complete sets, including
+the required common colour relabellings.
+
+The regenerated runs exclude all 616 double-high groups and all
+1,008 crossing boxes. They verify the density bound on all three
+cyclic rectangle types and reproduce all six joint-fan orbits.
+The short-cycle run reconstructs and checks all 188 formulas and
+their newly generated refutations. Its proof hashes agree with
+the earlier certificate manifest. The five-cycle theorem and its
+thirteen binary traces are cited separately in \cite{five}; they
+were not regenerated as part of this evidence set.
+
+\paragraph{Reproduction.}
+The archive README gives the environment, compiler options and
+commands. The supported short-cycle entry point is
+\nolinkurl{verify_fresh_review.py}: its default mode checks branch
+coverage, reconstructs every formula and checks proof hashes;
+the \texttt{--proofs} option additionally replays every trace.
+The checker can be selected with \texttt{--checker}.
+The long-cycle launcher \nolinkurl{long/fresh_long_verify.py}
+regenerates the finite enumerations in a new directory, with
+the compiler selected by \texttt{--cxx}. Python is run without
+\texttt{-O}, and the C++ programs retain their assertions.
+The recorded short-cycle environment uses
+\texttt{python-sat==1.9.dev25}; the long-cycle computations use
+Python's standard library and C++17.
+
+\section{Concluding remarks}
+The essential reduction is from an arbitrary cyclic word of local
+strategies to finitely many local types and fixed-width windows.
+The algebra of Boolean relations, joint antichains and residuals
+makes it possible to impose constraints on an arbitrarily long
+unseen complement without imposing a bound on its actual length.
+The short-cycle results illustrate that the same structural
+classification also yields certifiable finite Boolean formulas.
+
+The result concerns all finite cycles, not an actual doubly
+infinite graph or a game with infinitely many players. Nor does
+it assert a classification of general graphs. For another local-information graph family, the same approach
+would require a suitable state space and new exhaustive coverage
+and exclusion arguments.
+
+\section*{Declaration of AI-Assisted Research Contributions}
+This research was conducted through extensive human--AI collaboration
+using OpenAI's ChatGPT.
+
+The human authors originated the research questions, formulated the
+central conjectures, identified opportunities for mathematical
+generalisation, and directed the overall research strategy.
+They repeatedly challenged intermediate arguments, corrected errors,
+rejected insufficiently general conclusions, and guided the
+investigation towards a classification covering all finite cycles.
+
+ChatGPT served as an AI-assisted mathematical research tool. It
+assisted with derivations, proof construction and refinement,
+counterexample analysis, and the development of the finite-state
+representation, structural trichotomy, joint fan antichains,
+backward absorption, common kernels and residual-window conditions.
+
+The AI also assisted with the design and implementation of exact
+enumeration programs, SAT encodings, certificate generation and
+DRAT verification, independent model checks, literature exploration,
+and manuscript drafting and revision. The work followed an iterative
+process in which the authors directed conceptual exploration and
+mathematical generalisation while the AI supported technical
+derivation, computation and documentation.
+
+The computer-assisted proof relies on the mathematical reductions,
+the exhaustive finite enumerations and the checked short-cycle
+refutations described in the paper. A clausal certificate establishes
+the unsatisfiability of its encoded instance; it does not by itself
+establish the correspondence with the game or the completeness of
+the branch classification. The implementation checks and fixed-point
+comparisons likewise do not constitute a formalisation of the
+entire manuscript.
+
+The human authors retain full intellectual responsibility for the
+research direction, mathematical claims, originality assessment,
+and final manuscript.
+
+\begingroup
+\raggedright
+\begin{thebibliography}{9}
+\bibitem{adri}
+S.~Adriaensen, P.~Bentley, A.~Bishnoi, W.~Cames van Batenburg,
+M.~Kreiger, L.~van der Kuil, S.~Mandal, A.~Ramachandran and
+J.~Tuite, \emph{Hat guessing with proper colorings},
+arXiv:2603.04909v4 (2026).
+\href{https://arxiv.org/abs/2603.04909v4}{arXiv:2603.04909v4}.
+\bibitem{five}
+S.~Zhang and S.~Zhang,
+\emph{The Proper Hat-Guessing Number of the Five-Cycle:
+A Certifying Proof via Rectangle Packings}, Zenodo preprint,
+version 1 (2026).
+\href{https://doi.org/10.5281/zenodo.24826251}{doi:10.5281/zenodo.24826251}.
+\bibitem{szczechla}
+W.~Szczechla, The three colour hat guessing game on cycle graphs,
+\emph{Electronic Journal of Combinatorics} 24 (2017), P1.37.
+\bibitem{chizewer}
+J.~Chizewer, I.~M.~J.~McInnis, M.~Sohrabi and S.~Kaistha,
+The hat guessing game on cactus graphs and cycles,
+\emph{Discrete Mathematics} 348 (2025), no.~1, 114272.
+\href{https://doi.org/10.1016/j.disc.2024.114272}{doi:10.1016/j.disc.2024.114272}.
+\bibitem{drat}
+N.~Wetzler, M.~J.~H.~Heule and W.~A.~Hunt, Jr.,
+DRAT-trim: efficient checking and trimming using expressive
+clausal proofs, in \emph{SAT 2014}, LNCS 8561, 422--429.
+\href{https://doi.org/10.1007/978-3-319-09284-3_31}{doi:10.1007/978-3-319-09284-3\_31}.
+\end{thebibliography}
+\endgroup
+\end{document}

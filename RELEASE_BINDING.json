@@ -1,0 +1,189 @@
+{
+  "version": "DOI-bearing preprint, 2026-12-05",
+  "manuscript_tex_sha256": "6921c040f1d6a4a89c34304c4c095afda3ef1a2e5587dcae9ae17f05ee74d413",
+  "manuscript_pdf_sha256": "0136955da1d2ce6d0e0c37732da933bdb1c54e495e6a7e7a388c41e6f1de091a",
+  "reviewed_base_tex_sha256": "e9e264c6a1965352437536551f183be29e846698992fb10e4717f22f332bd5ba",
+  "review_acceptance_sha256": "75e7ea084fe8facfe0af638bd480b1f5d8df95e587c1ccf50b6d00701bf8722f",
+  "certificate_index_sha256": "9939aca88817ec486f6981a71bee3aefab469d5704474f93b1ff97b422a72f94",
+  "proof_count": 188,
+  "all_188_cnf_and_proof_hashes_unchanged": true,
+  "mathematical_content_checks": {
+    "edit_count": 37,
+    "display_math_count": 20,
+    "all_display_math_equal": true,
+    "theorem_and_computational_statement_count": 21,
+    "all_statements_equal": true,
+    "table_count": 2,
+    "all_tables_equal": true,
+    "labels": 33,
+    "unresolved_refs": 0,
+    "author_block_identical_to_confirmed_paper": true,
+    "mathematical_algorithms_changed": false,
+    "output_only_program_edit_documented_in_export_validation": true,
+    "C5_dependency_distinct_from_188_new_proofs": true
+  },
+  "companion_C5": {
+    "doi": "10.5281/zenodo.24826251",
+    "separate_proof_archive": true,
+    "included_in_188_count": false
+  },
+  "source_changes": [
+    {
+      "path": "long/Cycle_AUDIT10_joint_orbits.cpp",
+      "scope": "Text-file export only",
+      "original_sha256": "98bcf5d53d643d28717e87b7f05101268d956d943a4c67cb84275a4dd0a26872",
+      "revised_sha256": "cab4a66d9f8d1e728db7a232671731e857b4842871286928ebaffc155b75b282",
+      "mathematical_operations_identical": true,
+      "six_orbits_rerun": true,
+      "all_counts_and_exported_pairs_match_accepted_run": true,
+      "literal_backslash_n_replaced_by_linefeed": true
+    }
+  ],
+  "computational_lemma_mapping": [
+    {
+      "label": "fa:types",
+      "source": [
+        "long/Cycle_R07_obstruction.py",
+        "long/Cycle_R07_exact.cpp"
+      ],
+      "logs": [
+        "long_replay/logs/types.log",
+        "long_replay/logs/templates.log"
+      ],
+      "counts": {
+        "types": 18,
+        "templates": 648,
+        "completions": 812996
+      }
+    },
+    {
+      "label": "fa:absorb",
+      "source": [
+        "long/Cycle_AUDIT06_pre_independent.cpp"
+      ],
+      "logs": [
+        "long_replay/logs/absorption.log"
+      ],
+      "D2": 5380,
+      "D3": 80
+    },
+    {
+      "label": "fa:joint",
+      "source": [
+        "long/Cycle_AUDIT10_joint.cpp",
+        "long/Cycle_AUDIT10_joint_orbits.cpp"
+      ],
+      "logs": [
+        "long_replay/logs/joint_labelled.log",
+        "long_replay/logs/joint_11.log",
+        "long_replay/logs/joint_112.log",
+        "long_replay/logs/joint_176.log",
+        "long_replay/logs/joint_224.log",
+        "long_replay/logs/joint_458752.log",
+        "long_replay/logs/joint_917504.log"
+      ],
+      "orbits": 6,
+      "labelled_minima": 4150
+    },
+    {
+      "label": "fa:fan",
+      "source": [
+        "long/Cycle_R23_fan_closure.cpp",
+        "long/Cycle_R23_verify.cpp"
+      ],
+      "logs": [
+        "long_replay/logs/fan3.log",
+        "long_replay/logs/fan4.log",
+        "long_replay/logs/fan_independent.log"
+      ],
+      "fan3": 5380,
+      "fan4": 4590
+    },
+    {
+      "label": "fa:rect",
+      "source": [
+        "long/Cycle_AUDIT10_density_exact.cpp",
+        "long/Cycle_AUDIT10_coverage.py"
+      ],
+      "logs": [
+        "long_replay/logs/density_full_1.log",
+        "long_replay/logs/density_full_2.log",
+        "long_replay/logs/density_full_4.log"
+      ],
+      "combinations": 9208080793,
+      "lower_bound": 101
+    },
+    {
+      "label": "fa:double",
+      "source": [
+        "long/Cycle_AUDIT10_window.cpp"
+      ],
+      "logs": [
+        "long_replay/logs/double_full_0.log",
+        "long_replay/logs/double_full_1.log",
+        "long_replay/logs/double_full_2.log"
+      ],
+      "groups": 616,
+      "boxes": 179360,
+      "nodes": 35960770,
+      "survivors": 0
+    },
+    {
+      "label": "fa:cross",
+      "source": [
+        "long/Cycle_AUDIT10_window.cpp"
+      ],
+      "logs": [
+        "long_replay/logs/crossing_all.log"
+      ],
+      "boxes": 1008,
+      "nodes": 8438,
+      "survivors": 0
+    },
+    {
+      "label": "fa:nine",
+      "source": [
+        "short/Cycle_AUDIT07_delayed_strong.py"
+      ],
+      "index": "FRESH_CERTIFICATES.json",
+      "certificate_keys": [
+        "delayed_C9_00",
+        "delayed_C9_01",
+        "delayed_C9_02",
+        "delayed_C9_03",
+        "delayed_C9_04",
+        "delayed_C9_05",
+        "delayed_C9_06",
+        "delayed_C9_07",
+        "delayed_C9_08",
+        "delayed_C9_09",
+        "delayed_C9_10",
+        "delayed_C9_11",
+        "delayed_C9_12",
+        "delayed_C9_13",
+        "delayed_C9_14",
+        "delayed_C9_15",
+        "delayed_C9_16",
+        "delayed_C9_17"
+      ]
+    },
+    {
+      "label": "thm:short",
+      "source": [
+        "verify_fresh_review.py",
+        "short/verify_bundle.py"
+      ],
+      "index": "FRESH_CERTIFICATES.json",
+      "physical_C6_C7_C8_counts": [
+        23,
+        39,
+        107
+      ],
+      "classified_branches": 101
+    }
+  ],
+  "this_cycle_paper_doi": "10.5281/zenodo.24865286",
+  "zenodo_record_url": "https://zenodo.org/records/24865286",
+  "publication_version": "Zenodo v1",
+  "version_without_DOI_tex_sha256": "649f3acd17947e577bc72c085a0e7ec67278f21a46f07a23d0edf7277344f19f"
+}
