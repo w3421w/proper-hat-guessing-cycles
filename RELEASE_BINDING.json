@@ -1,7 +1,7 @@
 {
-  "version": "DOI-bearing preprint, 2026-12-05",
-  "manuscript_tex_sha256": "6921c040f1d6a4a89c34304c4c095afda3ef1a2e5587dcae9ae17f05ee74d413",
-  "manuscript_pdf_sha256": "0136955da1d2ce6d0e0c37732da933bdb1c54e495e6a7e7a388c41e6f1de091a",
+  "version": "Prior-work and proof-dependency revision, v2, 2026-12-07",
+  "manuscript_tex_sha256": "4c227b6ef2036f6cb47d2f07362b904d9aa91c2f49e34bce0421d162e78d1c7f",
+  "manuscript_pdf_sha256": "eeb47b0c24cae42bceb2f385f338177679951447f16dde973b6dd9f22c89d940",
   "reviewed_base_tex_sha256": "e9e264c6a1965352437536551f183be29e846698992fb10e4717f22f332bd5ba",
   "review_acceptance_sha256": "75e7ea084fe8facfe0af638bd480b1f5d8df95e587c1ccf50b6d00701bf8722f",
   "certificate_index_sha256": "9939aca88817ec486f6981a71bee3aefab469d5704474f93b1ff97b422a72f94",
@@ -23,9 +23,11 @@
     "C5_dependency_distinct_from_188_new_proofs": true
   },
   "companion_C5": {
-    "doi": "10.5281/zenodo.24826251",
+    "doi": "10.5281/zenodo.24919651",
     "separate_proof_archive": true,
-    "included_in_188_count": false
+    "included_in_188_count": false,
+    "earlier_result_doi": "10.5281/zenodo.23769672",
+    "chosen_main_proof": "rectangle-packing companion"
   },
   "source_changes": [
     {
@@ -182,8 +184,12 @@
       "classified_branches": 101
     }
   ],
-  "this_cycle_paper_doi": "10.5281/zenodo.24865286",
-  "zenodo_record_url": "https://zenodo.org/records/24865286",
-  "publication_version": "Zenodo v1",
-  "version_without_DOI_tex_sha256": "649f3acd17947e577bc72c085a0e7ec67278f21a46f07a23d0edf7277344f19f"
+  "this_cycle_paper_doi": "10.5281/zenodo.24919774",
+  "zenodo_record_url": "https://zenodo.org/records/24919774",
+  "publication_version": "Zenodo v2",
+  "version_without_DOI_tex_sha256": "649f3acd17947e577bc72c085a0e7ec67278f21a46f07a23d0edf7277344f19f",
+  "revision_note": "补充前作引用，澄清本稿贡献与证明依赖",
+  "evidence_record_doi": "10.5281/zenodo.24865286",
+  "evidence_archive_reuploaded": false,
+  "source_overlay": "revised_manuscript_and_source.zip"
 }

@@ -44,15 +44,18 @@ Shuhao Zhang\textsuperscript{b}\thanks{Corresponding author.}\\
 \small Fangshan District, Beijing 102488, China\\
 \small\href{mailto:2531061037@st.btbu.edu.cn}{\nolinkurl{2531061037@st.btbu.edu.cn}}
 }
-\date{5 December 2026\\[0.4em]\small DOI: \href{https://doi.org/10.5281/zenodo.24865286}{10.5281/zenodo.24865286}}
+\date{7 December 2026 (v2)\\[0.4em]\small DOI: \href{https://doi.org/10.5281/zenodo.24919774}{10.5281/zenodo.24919774}}
 \begin{document}
 \maketitle
 \begin{abstract}
 In the proper hat-guessing game, each vertex guesses its colour from
 the colours of its neighbours, and the adversary is restricted to
-proper colourings. We determine the proper hat-guessing number of
-every finite simple cycle: it is five for the triangle and four
-for every longer cycle. The upper bound allows arbitrary, nonuniform
+proper colourings. We give a unified conclusion for every finite
+simple cycle: the proper hat-guessing number is five for the triangle
+and four for every longer cycle. The triangle and four-cycle values
+were known from Adriaensen et al.; Liu publicly proved the five-cycle
+value on 30 October 2026. Our main proof uses the separate
+rectangle-packing proof of the five-cycle as its chosen dependency. The upper bound allows arbitrary, nonuniform
 local strategies. We represent each local rule by a Boolean relation
 on twenty ordered edge states and divide possible strategies into
 three structural cases. For unbounded cycle lengths, these cases
@@ -60,8 +63,8 @@ reduce to a four-step density bound and two fixed-width window
 tests, using joint fan antichains, backward absorption and common
 reachability kernels. Exact finite enumeration verifies the resulting
 conditions. The exceptional short-cycle branches are excluded by
-188 separately checked clausal unsatisfiability certificates; the
-five-cycle uses a published companion proof. We supply source code,
+188 separately checked clausal unsatisfiability certificates for
+$C_4,C_6,C_7,C_8,C_9$; these do not include or replay $C_5$. We supply source code,
 reconstructed inputs, proof traces and verification logs.
 \end{abstract}
 \noindent\textbf{Keywords:} proper colouring; hat-guessing game; cycles;
@@ -75,14 +78,30 @@ least one guess is correct. In the classical game every assignment
 is allowed. In the proper variant introduced by Adriaensen
 et al.\ \cite{adri}, the adversary must assign different colours
 to adjacent vertices. Their Corollary~2.5 gives
-$4\leq\HG(C_n)\leq5$, and Section~7 leaves the exact values on
-cycles as an open problem. The values for the triangle and
-quadrilateral follow from their results. The classical cycle
-classification \cite{szczechla,chizewer} concerns a different
-set of admissible assignments.
+$4\leq\HG(C_n)\leq5$ and posed the exact cycle values as an open
+problem in their Section~7. The triangle and four-cycle values follow
+from their results. Liu~\cite{liu} publicly proved $\HG(C_5)=4$
+on 30 October 2026; our rectangle-packing companion~\cite{five}
+gives another verifiable proof of that known value.
 
-We resolve whether five colours admit a winning strategy on a cycle
-of length at least four. Different vertices may use different
+Our contribution is a unified conclusion for arbitrary finite cycles,
+combining these known short cases with finite-state reductions that
+cover unbounded cycle lengths and certified remaining short cases.
+The triangle, four-cycle and five-cycle values are not claimed as
+new solutions here. The main proof below actually invokes the
+rectangle-packing companion~\cite{five} for $C_5$; Liu~\cite{liu}
+is cited for the earlier result and provides an alternative dependency.
+
+\paragraph{Related work and model distinction.}
+Szczechla~\cite{szczechla} and Chizewer et al.~\cite{chizewer}
+study ordinary hat guessing on cycles (and cactus graphs in the latter
+work), where all colour assignments are admissible. This paper uses
+the proper-colouring model, where adjacent hats must differ. Results
+for ordinary hat guessing are therefore not exact-value statements
+for the model studied here.
+
+For the general proper-cycle upper bound, we exclude winning
+five-colour strategies beyond the already established short cases. Different vertices may use different
 guessing tables, with no requirement of translation invariance or
 equivariance under colour permutations. Direct search over all
 strategies therefore does not provide a bound on the cycle length.
@@ -104,7 +123,9 @@ For every finite cycle $C_n$, $n\geq3$,
 \begin{theorem}[Short-cycle classification]\label{thm:short}
 For $n\in\{6,7,8\}$, $\HG(C_n)=4$.
 \end{theorem}
-We use the five-cycle result of the companion paper \cite{five}.
+For the five-cycle, Liu~\cite{liu} and the rectangle-packing
+companion~\cite{five} both establish the required value. We use the
+companion's proof in the proof of Theorem~\ref{thm:main}.
 Its thirteen binary DRAT certificates belong to that paper's
 reproduction archive and are separate from the 188 certificates
 supplied here.
@@ -820,8 +841,9 @@ certificates have been checked and replayed.
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 The lower bound is Lemma~\ref{lem:four} and the triangle has
 the known value five \cite{adri}. The four-cycle is known and
-has a direct finite certificate; the five-cycle has the companion
-proof; the next three lengths follow from Theorem~\ref{thm:short}.
+has a direct finite certificate; for the five-cycle we invoke
+the rectangle-packing companion~\cite{five}, while acknowledging
+Liu's earlier proof~\cite{liu}; the next three lengths follow from Theorem~\ref{thm:short}.
 For every $n\geq9$, apply the trichotomy. The rectangle case is
 excluded by Proposition~\ref{prop:rect}. The double-high case is
 excluded by Lemma~\ref{lem:longdouble} and
@@ -833,6 +855,13 @@ palette restriction excludes more than five colours.
 \end{proof}
 
 \section{Certifying the short cycles}\label{sec:short}
+The values for $C_3$ and $C_4$ were known from \cite{adri}; the
+$C_4$ formula below provides a reproducible check of that known case.
+For $C_5$, Liu's earlier proof~\cite{liu} and our rectangle-packing
+proof~\cite{five} are external references. The main proof selects
+\cite{five}; no five-cycle formula or trace is included in the 188
+certificates in this distribution.
+
 We describe the exact formulas that underlie the supplied
 certificates. Introduce a Boolean variable $g_{i,a,b,c}$ for each
 admissible guess $b\notin\{a,c\}$. For each observation, add an
@@ -980,18 +1009,24 @@ excludes larger palettes.
 \section{Reproducibility and evidence levels}
 \label{sec:reproducibility}
 The manuscript and reproduction materials are available at
-\url{https://doi.org/10.5281/zenodo.24865286}.
-The accompanying reproduction archive contains this manuscript,
-the scientific source code, all 188 short-cycle DIMACS inputs
-and clausal proof traces, checker logs, and regenerated long-cycle
-data. It is named \nolinkurl{cycle_source_and_verification.zip}.
-The short-cycle index is \texttt{FRESH\_CERTIFICATES.json}.
-It lists the builder, branch, optional anchor selector and proof
-hash for each formula. The completed mathematical checks are
-recorded in \texttt{REVIEW\_ACCEPTANCE.json}.
-The file \texttt{RELEASE\_BINDING.json} links those checks to this
-revised manuscript and identifies the unchanged proof inputs.
-The archive-wide \texttt{SHA256.json} gives file checksums.
+\url{https://doi.org/10.5281/zenodo.24919774}.
+This version supplies the revised manuscript and its small source overlay,
+\nolinkurl{revised_manuscript_and_source.zip}. The unchanged computational
+evidence remains available from the immutable version~1 record,
+\url{https://doi.org/10.5281/zenodo.24865286}, as
+\nolinkurl{cycle_source_and_verification.zip}. It is not reuploaded here.
+The evidence index \texttt{FRESH\_CERTIFICATES.json} lists exactly 188
+certificates: one for $C_4$, 23 for $C_6$, 39 for $C_7$, 107 for $C_8$
+and 18 for $C_9$. It contains no $C_5$ certificate. The commands below
+therefore do not replay the five-cycle proof. Obtain the separate
+rectangle-packing distribution~\cite{five} to check the chosen dependency;
+Liu's earlier proof and its evidence are cited in \cite{liu}.
+\texttt{REVIEW\_ACCEPTANCE.json} records the completed mathematical
+checks. The revised \texttt{RELEASE\_BINDING.json} binds the current
+manuscript to those unchanged inputs and traces. After overlaying the
+current source bundle, \texttt{SHA256.json} identifies the combined
+extracted distribution. This attribution revision does not claim a new
+full proof replay.
 
 These records have different roles. A checksum identifies a file.
 A checked trace proves the unsatisfiability of its specific formula.
@@ -1020,8 +1055,12 @@ thirteen binary traces are cited separately in \cite{five}; they
 were not regenerated as part of this evidence set.
 
 \paragraph{Reproduction.}
-The archive README gives the environment, compiler options and
-commands. The supported short-cycle entry point is
+Download and extract the version~1 evidence archive, then extract the
+version~2 source overlay into the same directory, replacing the manuscript,
+README and binding/checksum metadata. The old manuscript inside the
+evidence archive is historical; use the overlaid version~2 manuscript.
+The README
+gives the environment, compiler options and checking commands. The supported short-cycle entry point is
 \nolinkurl{verify_fresh_review.py}: its default mode checks branch
 coverage, reconstructs every formula and checks proof hashes;
 the \texttt{--proofs} option additionally replays every trace.
@@ -1096,12 +1135,18 @@ M.~Kreiger, L.~van der Kuil, S.~Mandal, A.~Ramachandran and
 J.~Tuite, \emph{Hat guessing with proper colorings},
 arXiv:2603.04909v4 (2026).
 \href{https://arxiv.org/abs/2603.04909v4}{arXiv:2603.04909v4}.
+\bibitem{liu}
+S.~Liu, \emph{The Proper Hat-Guessing Number of the Five-Cycle:
+A Computer-Assisted Argument}, Zenodo preprint, version 1.0,
+published 30 October 2026.
+\href{https://doi.org/10.5281/zenodo.23769672}{doi:10.5281/zenodo.23769672}.
+
 \bibitem{five}
 S.~Zhang and S.~Zhang,
 \emph{The Proper Hat-Guessing Number of the Five-Cycle:
 A Certifying Proof via Rectangle Packings}, Zenodo preprint,
-version 1 (2026).
-\href{https://doi.org/10.5281/zenodo.24826251}{doi:10.5281/zenodo.24826251}.
+version 2 (2026).
+\href{https://doi.org/10.5281/zenodo.24919651}{doi:10.5281/zenodo.24919651}.
 \bibitem{szczechla}
 W.~Szczechla, The three colour hat guessing game on cycle graphs,
 \emph{Electronic Journal of Combinatorics} 24 (2017), P1.37.

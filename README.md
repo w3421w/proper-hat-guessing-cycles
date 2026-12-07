@@ -4,27 +4,54 @@
 
 Authors: Shuai Zhang (Beijing Forestry University) and Shuhao Zhang (Beijing Technology and Business University).
 
-Author-posted preprint. This distribution does not imply journal acceptance or peer review.
+Author-posted preprint, v2, 7 December 2026.
 
 ## Paper and matching evidence
 
-- `manuscript.pdf`: 15-page paper, with authors, AI disclosure and dedication to Coco.
-- `manuscript.tex`: exact source included in the complete archive.
-- Download `cycle_source_and_verification.zip` from **Releases**.
-- `SHA256SUMS.txt` gives checksums; `RELEASE_BINDING.json` binds the manuscript to computational statements, programs and completed logs.
-- `FRESH_CERTIFICATES.json` indexes 188 short-cycle certificates.
+The revised paper and small source overlay are available from [Zenodo v2](https://doi.org/10.5281/zenodo.24919774). The repository PDF and TeX are byte-identical to those in that overlay. The unchanged computational evidence remains in [Zenodo v1](https://doi.org/10.5281/zenodo.24865286); it has not been reuploaded.
 
-Use files from the same release. The complete ZIP contains byte-identical copies of the PDF and TeX source in this repository. Archive size: 639,426,651 bytes. SHA-256: `b1e28f40b0f267ad76a8d5a6da54d6a9ad6b54af7688e5b34ec7678cec650d90`.
+- `manuscript.pdf`: 16-page revised paper.
+- `manuscript.tex`: standalone LaTeX source.
+- `RELEASE_BINDING.json`: binds this manuscript to programs and completed verification logs.
+- `FRESH_CERTIFICATES.json`: indexes the unchanged 188 CNF/proof pairs.
+- `SHA256SUMS.txt`: checksums for the current paper, source, binding and v2 source overlay.
 
-## Scope
+The [GitHub v1 release](https://github.com/w3421w/proper-hat-guessing-cycles/releases/tag/v1) and [Zenodo v1](https://doi.org/10.5281/zenodo.24865286) remain historical versions. Their PDF and archive should be used together; they differ from the current v2 paper.
 
-The paper determines the proper hat-guessing number of every finite simple cycle: five for the triangle, four for every longer cycle. It combines finite-state reductions, exact enumerations and 188 checked short-cycle unsatisfiability certificates.
+## Contribution and prior work
 
-The five-cycle uses a separately cited companion, https://doi.org/10.5281/zenodo.24826251. Its proof traces are external and are not included in the count of 188 here.
+The cycle paper gives a **unified conclusion for every finite simple cycle**, including unbounded lengths: five for the triangle and four for every longer cycle. It combines known short cases with finite-state reductions, exact enumerations and certifying computations. The triangle, four-cycle and five-cycle values are not claimed as new solutions.
+
+| Manuscript | Established earlier | Contribution of this manuscript |
+| --- | --- | --- |
+| [Five-cycle: rectangle packings](https://doi.org/10.5281/zenodo.24919651) | Adriaensen et al. gave bounds 4–5. [Shiqi Liu](https://doi.org/10.5281/zenodo.23769672) publicly proved the exact value 4 on 30 October 2026. | Another verifiable proof using labelled rectangles, tilings and matching constraints. Liu uses colour counts and bipartite two-vertex covers. Thirteen versus 8,613 terminal formulas is not a controlled running-time comparison. |
+| [Book graphs](https://doi.org/10.5281/zenodo.24919766) | [Zhai](https://arxiv.org/abs/2607.25274v3) gave the general extremal reduction and two-spine exact value. [Yonezu](https://doi.org/10.5281/zenodo.23615435) gave the upper bound 1+d²+Σ i^i for all d≥3 on 24 October 2026. | The matching lower bound, hence the exact stable value. The retained upper-bound construction is an independent derivation. The lower-bound proof is analytic for d≥100 and computer-assisted for 3≤d≤99. |
+| [All finite cycles](https://doi.org/10.5281/zenodo.24919774) | C3 and C4 were known from [Adriaensen et al.](https://arxiv.org/abs/2603.04909v4); Liu established C5. | A uniform result covering arbitrary finite lengths, with the stated finite-state reductions and remaining short-cycle certificates. |
+
+Szczechla and Chizewer et al. study ordinary hat guessing, where all colour assignments are admissible. This paper studies proper hat guessing, where adjacent hats must differ. Their ordinary-cycle results are not exact-value statements for this model.
+
+## Five-cycle dependency and certificate scope
+
+The main proof actually invokes our [rectangle-packing companion](https://doi.org/10.5281/zenodo.24919651) for C5 and cites [Liu's earlier proof](https://doi.org/10.5281/zenodo.23769672) as prior work and an alternative dependency.
+
+The 188 certificates in this archive comprise:
+
+| Cycle | Certificates |
+| --- | ---: |
+| C4 | 1 |
+| C6 | 23 |
+| C7 | 39 |
+| C8 | 107 |
+| C9 | 18 |
+| Total | 188 |
+
+**No C5 formula or trace is included.** Running this archive's verification commands does not replay C5. Obtain the companion's separate source archive and thirteen binary DRAT traces to check the chosen C5 dependency.
 
 ## Reproduce
 
-Extract the complete ZIP into a fresh directory and read its `README.txt`. With Python 3.10+:
+Download `cycle_source_and_verification.zip` from [Zenodo v1](https://doi.org/10.5281/zenodo.24865286) and extract it. Then extract `revised_manuscript_and_source.zip` from [Zenodo v2](https://doi.org/10.5281/zenodo.24919774) into the **same directory**, replacing the manuscript, README and binding/checksum metadata. The old manuscript inside the immutable evidence archive is historical; use the overlaid v2 manuscript.
+
+Read the overlaid `README.txt`. With Python 3.10+:
 
 ```sh
 pip install -r requirements.txt
@@ -40,14 +67,17 @@ python long/fresh_long_verify.py --plan
 python long/fresh_long_verify.py --cxx /path/to/g++ --workers 4
 ```
 
-Do not use Python `-O` or C++ `-DNDEBUG`. `long_replay/` contains completed regeneration logs. This GitHub packaging step checks hashes and manuscript/archive identity; it does not claim a new full proof replay.
+Do not use Python `-O` or C++ `-DNDEBUG`. The computational evidence is the unchanged v1 ZIP plus the small v2 source overlay; numbered volumes are unnecessary. `long_replay/` contains completed regeneration logs.
 
-## DOI status and archive notes
+For this attribution revision, all packaged checksums and manuscript/archive identity were checked. All 188 computational inputs and traces remain unchanged; no new full mathematical replay is claimed.
 
-The matching paper and complete verification archive are now published on Zenodo: **[10.5281/zenodo.24865286](https://doi.org/10.5281/zenodo.24865286)**. The public Zenodo record contains the 15-page `manuscript.pdf` and one complete `cycle_source_and_verification.zip`; their checksums match the GitHub v1 assets. Use this DOI when citing the preprint. The first public GitHub release was 6 December 2026; Zenodo publication completed on 7 December 2026.
+## Version note
 
-The archive README mentions `editorial_record/`; this internal editing directory was intentionally excluded from the public archive and is unnecessary for verification.
+补充前作引用，澄清本稿贡献与证明依赖
+
+The theorem statements, author information, AI disclosure and dedication to Coco are retained.
 
 ## License
 
-The manuscript is distributed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ . Bundled third-party verification code retains its existing notices and licensing terms.
+The manuscript is distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Bundled third-party verification code retains its existing notices and licensing terms.
+

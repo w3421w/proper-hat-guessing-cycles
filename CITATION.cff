@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the preprint using its Zenodo DOI; the matching GitHub v1 release contains identical paper and verification assets."
+message: "Please cite the revised manuscript and matching evidence from Zenodo v2."
 title: "The Proper Hat-Guessing Number of Cycle Graphs: Finite-State Reductions and Certifying Computations"
 authors:
   - family-names: "Zhang"
@@ -8,8 +8,9 @@ authors:
   - family-names: "Zhang"
     given-names: "Shuhao"
     affiliation: "Beijing Technology and Business University"
-version: "v1"
+version: "v2"
 license: "CC-BY-4.0"
-doi: "10.5281/zenodo.24865286"
-url: "https://zenodo.org/records/24865286"
-date-released: "2026-12-06"
+
+doi: "10.5281/zenodo.24919774"
+url: "https://zenodo.org/records/24919774"
+date-released: "2026-12-07"
