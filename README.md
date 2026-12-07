@@ -44,7 +44,7 @@ Do not use Python `-O` or C++ `-DNDEBUG`. `long_replay/` contains completed rege
 
 ## DOI status and archive notes
 
-**The DOI printed in this manuscript, `10.5281/zenodo.24865286`, is reserved for an unpublished Zenodo draft. It is not a confirmed published DOI for this release.** The exact prepared paper/evidence pair is preserved. References inside the archive to “Zenodo v1” describe the prepared package, not a completed Zenodo publication. Cite this GitHub release URL and version until Zenodo publication is confirmed.
+The matching paper and complete verification archive are now published on Zenodo: **[10.5281/zenodo.24865286](https://doi.org/10.5281/zenodo.24865286)**. The public Zenodo record contains the 15-page `manuscript.pdf` and one complete `cycle_source_and_verification.zip`; their checksums match the GitHub v1 assets. Use this DOI when citing the preprint. The first public GitHub release was 6 December 2026; Zenodo publication completed on 7 December 2026.
 
 The archive README mentions `editorial_record/`; this internal editing directory was intentionally excluded from the public archive and is unnecessary for verification.
 
